@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>WP Deploy Guard</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font:16px system-ui;max-width:960px;margin:2rem auto;padding:1rem;color:#172337}pre{background:#f1f4f8;padding:1rem;overflow:auto}li{margin:.4rem 0}</style><h1>WP Deploy Guard report</h1><ul><li>missing_on_target: 1</li><li>extra_on_target: 1</li><li>modified: 1</li><li>unchanged: 1</li></ul><pre>{
+  &quot;schema_version&quot;: 1,
+  &quot;kind&quot;: &quot;comparison&quot;,
+  &quot;scope&quot;: &quot;wordpress&quot;,
+  &quot;custom_excludes&quot;: [],
+  &quot;summary&quot;: {
+    &quot;missing_on_target&quot;: 1,
+    &quot;extra_on_target&quot;: 1,
+    &quot;modified&quot;: 1,
+    &quot;unchanged&quot;: 1
+  },
+  &quot;unexpected_skips&quot;: false,
+  &quot;source_skipped&quot;: [],
+  &quot;target_skipped&quot;: [],
+  &quot;changes&quot;: [
+    {
+      &quot;path&quot;: &quot;obsolete.txt&quot;,
+      &quot;status&quot;: &quot;extra_on_target&quot;,
+      &quot;risk&quot;: &quot;normal&quot;,
+      &quot;source&quot;: null,
+      &quot;target&quot;: {
+        &quot;size&quot;: 10,
+        &quot;sha256&quot;: &quot;9d6d396ca44b448e1ebfa83e21b58d7e717745fc1f3d022c66d65a2d7d75d727&quot;
+      }
+    },
+    {
+      &quot;path&quot;: &quot;wp-content/plugins/demo/demo.php&quot;,
+      &quot;status&quot;: &quot;modified&quot;,
+      &quot;risk&quot;: &quot;review&quot;,
+      &quot;source&quot;: {
+        &quot;size&quot;: 27,
+        &quot;sha256&quot;: &quot;25d7e7f47fedf024b4e215188ed8c6fbb08038c183385a77880977cb604fb02c&quot;
+      },
+      &quot;target&quot;: {
+        &quot;size&quot;: 27,
+        &quot;sha256&quot;: &quot;fd58d958154b2361cc322a636d7de6c4688ce9ad87fc117c6aba6739f322330f&quot;
+      }
+    },
+    {
+      &quot;path&quot;: &quot;wp-content/plugins/demo/new.txt&quot;,
+      &quot;status&quot;: &quot;missing_on_target&quot;,
+      &quot;risk&quot;: &quot;review&quot;,
+      &quot;source&quot;: {
+        &quot;size&quot;: 5,
+        &quot;sha256&quot;: &quot;9f5d1ba48d2fd5c3aaa39bad078e9a929f1d292511f8febc308def37c3840ab2&quot;
+      },
+      &quot;target&quot;: null
+    }
+  ]
+}</pre></html>
