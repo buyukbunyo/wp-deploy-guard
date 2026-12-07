@@ -6,10 +6,11 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from wp_deploy_guard.core import AuditError, scan, compare, exclusion, risk
+from wp_deploy_guard.core import AuditError, _digest, scan, compare, exclusion, risk
 from wp_deploy_guard.cli import main, render
 
 
@@ -52,6 +53,25 @@ class AuditTests(unittest.TestCase):
     def test_sha256(self):
         self.put(self.a, "index.php", b"abc")
         self.assertEqual(scan(self.a).files["index.php"].sha256, hashlib.sha256(b"abc").hexdigest())
+
+    @unittest.skipUnless(os.name == "nt", "Windows file metadata")
+    def test_windows_path_and_handle_use_shared_creation_time(self):
+        path = self.put(self.a, "fixture.txt", b"abc")
+        info = path.lstat()
+        common = dict(
+            st_dev=info.st_dev, st_ino=info.st_ino, st_mode=info.st_mode,
+            st_size=info.st_size, st_mtime_ns=info.st_mtime_ns, st_birthtime_ns=info.st_ctime_ns,
+        )
+        path_info = SimpleNamespace(**common, st_ctime_ns=info.st_ctime_ns + 100)
+        handle_info = SimpleNamespace(**common, st_ctime_ns=info.st_ctime_ns + 200)
+        updated_handle = SimpleNamespace(**common, st_ctime_ns=info.st_ctime_ns + 300)
+
+        with patch.object(Path, "lstat", return_value=path_info):
+            with patch("wp_deploy_guard.core.os.fstat", return_value=handle_info):
+                self.assertEqual(_digest(path, path_info).sha256, hashlib.sha256(b"abc").hexdigest())
+            with patch("wp_deploy_guard.core.os.fstat", side_effect=(handle_info, updated_handle)):
+                with self.assertRaisesRegex(AuditError, "File changed during hashing"):
+                    _digest(path, path_info)
 
     def test_same_size_change(self):
         self.put(self.a, "index.php", b"aaa")

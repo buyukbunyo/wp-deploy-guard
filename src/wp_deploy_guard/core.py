@@ -63,8 +63,12 @@ def _check_local_root(base: Path) -> None:
             raise AuditError("Root and its parents must be real directories without links or reparse points")
 
 
-def _signature(s: os.stat_result) -> tuple[int, ...]:
-    return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+def _signature(s: os.stat_result, *, compare_path_and_handle: bool = False) -> tuple[int, ...]:
+    timestamp = s.st_ctime_ns
+    if compare_path_and_handle and os.name == "nt":
+        # Windows path and handle stats can disagree on ctime. Python 3.12+ exposes creation time separately.
+        timestamp = getattr(s, "st_birthtime_ns", timestamp)
+    return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, timestamp)
 
 
 def _digest(path: Path, before: os.stat_result) -> Entry:
@@ -73,18 +77,19 @@ def _digest(path: Path, before: os.stat_result) -> Entry:
         before = path.lstat()
         if _unsafe_link(before) or not stat.S_ISREG(before.st_mode):
             raise AuditError("File changed before hashing")
+    expected = _signature(before, compare_path_and_handle=True)
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     with os.fdopen(fd, "rb") as stream:
         opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or _signature(opened) != _signature(before):
+        if not stat.S_ISREG(opened.st_mode) or _signature(opened, compare_path_and_handle=True) != expected:
             raise AuditError("File changed before hashing")
         digest = hashlib.sha256()
         while block := stream.read(1024 * 1024):
             digest.update(block)
         after = os.fstat(stream.fileno())
     final = path.lstat()
-    if _unsafe_link(final) or _signature(before) != _signature(after) or _signature(before) != _signature(final):
+    if _unsafe_link(final) or _signature(opened) != _signature(after) or _signature(before) != _signature(final):
         raise AuditError("File changed during hashing")
     return Entry(before.st_size, digest.hexdigest())
 
