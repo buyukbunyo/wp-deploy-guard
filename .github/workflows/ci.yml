@@ -9,15 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
         python: ['3.10', '3.13']
-        exclude:
-          - os: macos-latest
-            python: '3.13'
-        include:
-          # Cover Intel and ARM64 with the two macOS jobs.
-          - os: macos-26-intel
-            python: '3.13'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
